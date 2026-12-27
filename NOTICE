@@ -1,0 +1,9 @@
+Foomp
+Copyright 2026 the Foomp contributors
+
+File transfer and discovery come from LocalSend
+(https://github.com/localsend/localsend), Copyright LocalSend contributors,
+used unmodified under the Apache License 2.0 in vendor/localsend.
+Foomp is not made or endorsed by LocalSend.
+
+The licences of all other libraries are in LICENSES.txt.

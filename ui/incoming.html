@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Incoming files</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="panel">
+<section id="panel" aria-live="polite">
+  <div class="who">
+    <span class="mini" id="mini" aria-hidden="true"><span class="screen"><span class="fill" id="fill"></span></span></span>
+    <div><h1 id="heading"></h1><p id="summary"></p></div>
+  </div>
+  <p id="text" hidden></p>
+  <label id="always-row"><input type="checkbox" id="always"><span id="always-text"></span></label>
+  <div class="buttons" id="buttons"></div>
+</section>
+<script type="module" src="incoming.js"></script>
+</body>
+</html>

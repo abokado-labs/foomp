@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"What the two windows may ask of Tauri itself. The app's own commands are in main.rs.","local":true,"windows":["main","incoming"],"permissions":["core:event:allow-listen","core:event:allow-unlisten","core:window:allow-start-dragging","core:window:allow-internal-toggle-maximize"]}}

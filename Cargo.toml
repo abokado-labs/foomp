@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["core", "menu", "src-tauri"]
+exclude = ["vendor"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+# RSA key generation is about ten times slower without this.
+[profile.dev.package.rsa]
+opt-level = 2
+[profile.dev.package.num-bigint-dig]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Stripping the compiler's own plug-ins stops them from loading on macOS.
+[profile.release.build-override]
+strip = false

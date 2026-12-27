@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foomp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="main">
+<header data-tauri-drag-region>
+  <span class="title" data-tauri-drag-region>Foomp</span>
+  <button id="device-button" class="quiet"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add device</button>
+  <button id="recent-button" class="quiet" aria-expanded="false" aria-controls="recent"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"/></svg>Recent</button>
+  <button id="settings-button" class="quiet"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Settings</button>
+</header>
+<section id="recent" class="popover" aria-label="Recent transfers" hidden><h2>Recent transfers</h2><div id="recent-list"></div></section>
+<main>
+  <div class="heading" aria-live="polite"><h1 id="heading"></h1><p id="summary"></p></div>
+  <p id="problem" role="alert" hidden></p>
+  <div id="banner" role="status" hidden><span id="banner-text"></span><span class="grow"></span><button id="banner-later" class="quiet">Not now</button><button id="banner-go" class="quiet"></button></div>
+  <div id="shelf"><div id="devices"></div></div>
+  <div id="empty" hidden>
+    <p id="empty-text"></p>
+    <div class="pair"><button id="search">Search again</button><button id="help-button">Can’t see a device?</button></div>
+  </div>
+  <div id="tray">
+    <div id="files"></div>
+    <form id="pin" hidden><label for="pin-input">PIN</label><input id="pin-input" autocomplete="off" maxlength="40"><button class="primary">Continue</button></form>
+    <span id="tray-empty">Drop files here, or anywhere in this window</span>
+    <span class="grow"></span>
+    <button id="phone">Phone without the app</button>
+    <button id="add" aria-haspopup="menu" aria-expanded="false" aria-controls="add-menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    <button id="cancel">Cancel</button>
+    <button id="again">Send to another</button>
+    <button id="done" class="primary">Done</button>
+  </div>
+  <div id="add-menu" role="menu" aria-label="Add" hidden>
+    <button role="menuitem" id="add-files">Files…</button>
+    <button role="menuitem" id="add-folder">Folder…</button>
+    <button role="menuitem" id="add-text">Text or link…</button>
+  </div>
+</main>
+<dialog id="text-dialog" aria-labelledby="text-title">
+  <form method="dialog" id="text-form">
+    <h2 id="text-title">Send text or a link</h2>
+    <textarea id="text-input" rows="6" aria-labelledby="text-title"></textarea>
+    <p class="hint">On its own it arrives as a message. Along with files it arrives as a text file.</p>
+    <p class="error" id="text-error" role="alert" hidden></p>
+    <div class="row end"><span class="grow"></span><button type="button" id="text-cancel">Cancel</button><button class="primary">Add</button></div>
+  </form>
+</dialog>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <h2 id="share-title">Scan with the phone’s camera</h2>
+  <div class="share">
+    <svg id="qr" role="img" aria-label="QR code with the address of the files"><path></path></svg>
+    <div>
+      <p id="share-what"></p>
+      <p class="hint">The phone has to be on the same network. Its browser will warn that the connection is not private, because the files come straight from this computer and not from a website.</p>
+      <p class="hint">On an iPhone, tap Show Details, then “visit this website”. On Android, tap Advanced, then Proceed.</p>
+      <p class="hint">The files are there for phones that scan this code, until you close this.</p>
+    </div>
+  </div>
+  <div class="row end"><span id="share-count" class="hint" aria-live="polite"></span><span class="grow"></span><button id="share-stop" class="primary">Done</button></div>
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog" id="help-form">
+    <h2 id="help-title">Can’t see a device?</h2>
+    <ul>
+      <li>Open Foomp or LocalSend on the other device, and keep its screen on.</li>
+      <li>Connect both to the same network. Guest, hotel and office networks often keep devices apart.</li>
+      <li>Turn off any VPN on both.</li>
+      <li id="help-mac">In System Settings, Privacy &amp; Security, Local Network, make sure Foomp is on.</li>
+      <li id="help-firewall"></li>
+    </ul>
+    <button type="button" id="help-open">Let other computers in</button>
+    <label for="address">Add it by address</label>
+    <div class="row"><input id="address" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20"><button id="address-add">Add</button></div>
+    <p class="hint" id="own-address"></p>
+    <p class="error" id="help-error" role="alert" hidden></p>
+    <div class="row end"><span class="grow"></span><button type="button" id="help-close" class="primary">Close</button></div>
+  </form>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" id="settings-form">
+    <h2 id="settings-title">Settings</h2>
+    <label for="name">This computer's name</label>
+    <input id="name" maxlength="60" autocomplete="off">
+    <p class="hint">Devices on the same network see this name.</p>
+    <label for="choose">Save received files in</label>
+    <div class="row"><span id="save-dir"></span><button type="button" id="choose">Choose…</button></div>
+    <label for="own-pin">PIN for sending to this computer</label>
+    <input id="own-pin" maxlength="40" autocomplete="off" placeholder="None">
+    <p class="hint">Leave empty to be asked about each transfer without a PIN.</p>
+    <label class="check"><input type="checkbox" id="login"><span>Start Foomp when I log in, so files can always arrive</span></label>
+    <label class="check" id="updates-row"><input type="checkbox" id="updates"><span>Look for updates once a day</span></label>
+    <div id="addresses-part"><h3>Added by address</h3><div id="addresses"></div></div>
+    <div id="trusted-part"><h3>Accepted without asking</h3><div id="trusted"></div></div>
+    <p class="hint" id="background"></p>
+    <p id="settings-error" class="error" role="alert" hidden></p>
+    <div class="row end"><button type="button" id="licenses" class="link">Open source licences</button><span id="version" class="hint"></span><span class="grow"></span><button type="button" id="settings-cancel">Cancel</button><button id="settings-save" class="primary">Save</button></div>
+  </form>
+</dialog>
+<p id="notice" role="alert" hidden></p>
+<div id="ghost" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
