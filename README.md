@@ -30,6 +30,9 @@ original:
 At the end the installer asks for administrator rights. That is for one thing:
 letting other computers on your network in through Windows Firewall.
 
+From then on, Foomp says when there is a newer version, on both systems. You can
+turn that off in Settings.
+
 ## When a device does not show up
 
 - Open Foomp or LocalSend there, too, and keep its screen on.

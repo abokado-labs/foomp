@@ -1227,7 +1227,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "foomp"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "block2",
  "foomp-core",
@@ -1251,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "foomp-core"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -1269,7 +1269,7 @@ dependencies = [
 
 [[package]]
 name = "foomp-menu"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "windows",
  "windows-core",

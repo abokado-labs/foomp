@@ -15,9 +15,12 @@
   CreateShortcut "$SENDTO\Foomp.lnk" "$INSTDIR\foomp.exe"
 
   ; Lets other computers on the local network in. Windows asks for administrator
-  ; rights, for its own tool; if the user says no, the app offers it again.
-  ${IfNot} ${Silent}
-    ExecWait '"$INSTDIR\foomp.exe" --allow-firewall'
+  ; rights, for its own tool; if the user says no, the app offers it again. An
+  ; update leaves the app where it was, so the rule still holds.
+  ${If} $UpdateMode <> 1
+    ${IfNot} ${Silent}
+      ExecWait '"$INSTDIR\foomp.exe" --allow-firewall'
+    ${EndIf}
   ${EndIf}
 !macroend
 

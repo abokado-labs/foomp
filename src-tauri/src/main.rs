@@ -4,7 +4,6 @@
 
 mod system;
 mod tray;
-#[cfg(target_os = "macos")]
 mod update;
 
 use foomp_core::{Node, Options, ReceivePhase, Snapshot};
@@ -92,11 +91,8 @@ async fn system_state(app: AppHandle) -> System {
         version: app.package_info().version.to_string(),
         starts_at_login: system::starts_at_login(&app),
         firewall_open: system::firewall_open(),
-        updates: cfg!(target_os = "macos"),
-        #[cfg(target_os = "macos")]
+        updates: !system::packaged(),
         update: app.state::<update::Ready>().version(),
-        #[cfg(not(target_os = "macos"))]
-        update: None,
     }
 }
 
@@ -113,13 +109,7 @@ async fn change_system(app: AppHandle, node: State<'_, Node>, start_at_login: bo
 
 #[tauri::command]
 async fn install_update(app: AppHandle) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
-    return update::install(&app).await;
-    #[cfg(not(target_os = "macos"))]
-    {
-        let _ = app;
-        Err("There is no update.".into())
-    }
+    update::install(&app).await
 }
 
 #[tauri::command]
@@ -380,10 +370,9 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec![system::HIDDEN])));
-    #[cfg(target_os = "macos")]
-    let app = app.plugin(tauri_plugin_updater::Builder::new().build()).manage(update::Ready::default());
-    let app = app
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec![system::HIDDEN])))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Ready::default())
         .setup(|app| {
             let data = app.path().app_data_dir()?;
             foomp_core::store::adopt(&data.with_file_name("app.passalong.desktop"), &data);
@@ -401,8 +390,8 @@ fn main() {
             create_windows(app)?;
             tray::create(app.handle())?;
             #[cfg(target_os = "macos")]
-            {
-                system::offer_services(app.handle());
+            system::offer_services(app.handle());
+            if !system::packaged() {
                 update::watch(app.handle().clone());
             }
             open_files(app.handle(), argument_files(std::env::args(), &std::env::current_dir()?));

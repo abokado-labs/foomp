@@ -24,6 +24,9 @@ mod other {
     use super::*;
     use tauri_plugin_autostart::ManagerExt;
 
+    pub fn packaged() -> bool {
+        false
+    }
     /// macOS asks the user by itself.
     pub fn firewall_open() -> bool {
         true
@@ -73,7 +76,7 @@ mod windows_only {
 
     /// Installed from the Microsoft Store: its manifest has the firewall rule,
     /// and starting at login goes through Windows.
-    fn packaged() -> bool {
+    pub fn packaged() -> bool {
         Package::Current().is_ok()
     }
 

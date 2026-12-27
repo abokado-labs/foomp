@@ -1,4 +1,5 @@
-//! Newer versions of the Mac app, from abokadolabs.com. On Windows the Store does this.
+//! Newer versions of the app, from abokadolabs.com. A copy from the Microsoft
+//! Store is updated by the Store instead.
 
 use foomp_core::Node;
 use std::sync::Mutex;
@@ -26,7 +27,12 @@ pub fn watch(app: AppHandle) {
                 continue;
             }
             // Offline, or the site is down: tomorrow is soon enough.
-            let Ok(updater) = app.updater() else { continue };
+            let builder = app.updater_builder();
+            // The installer starts the new version, without the arguments of
+            // this one: they may say to show no window.
+            #[cfg(windows)]
+            let builder = builder.restart_after_install(false).installer_arg("/R");
+            let Ok(updater) = builder.build() else { continue };
             if let Ok(Some(update)) = updater.check().await {
                 let version = update.version.clone();
                 *app.state::<Ready>().0.lock().unwrap() = Some(update);
@@ -47,7 +53,9 @@ pub async fn install(app: &AppHandle) -> Result<(), String> {
     if node.is_busy() {
         return Err("Wait until the current transfer is finished.".into());
     }
+    // On Windows this starts the installer and ends the app.
     update.install(bytes).map_err(|e| format!("The update could not be installed: {e}"))?;
+    #[cfg(target_os = "macos")]
     unmark();
     node.shutdown().await;
     app.restart();
@@ -56,6 +64,7 @@ pub async fn install(app: &AppHandle) -> Result<(), String> {
 /// macOS marks all this app writes as downloaded (LSFileQuarantineEnabled),
 /// which is meant for received files. On the new version of the app itself,
 /// whose signature was just checked, it would keep it from starting.
+#[cfg(target_os = "macos")]
 fn unmark() {
     let bundle = std::env::current_exe().ok().and_then(|exe| Some(exe.ancestors().nth(3)?.to_owned()));
     if let Some(bundle) = bundle.filter(|b| b.extension().is_some_and(|e| e == "app")) {

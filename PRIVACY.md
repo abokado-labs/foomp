@@ -18,10 +18,10 @@ To remove it all, uninstall Foomp and delete its folder:
 - Mac: `~/Library/Application Support/app.foomp.desktop`
 - Windows: `%APPDATA%\app.foomp.desktop`
 
-**The only connection to the internet:** once a day, the Mac app asks
+**The only connection to the internet:** once a day, the app asks
 abokadolabs.com, the site of its makers, whether there is a newer version. The
 site sees your internet address then, as any website does. You can turn this off
-in Settings. The Windows version does not do this; if you got it from the
-Microsoft Store, the Store updates it.
+in Settings. A copy from the Microsoft Store does not do this: the Store updates
+it.
 
 Questions: hello@abokadolabs.com, or open an issue on Foomp's GitHub page.
